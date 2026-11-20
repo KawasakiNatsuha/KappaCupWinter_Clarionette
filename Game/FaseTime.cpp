@@ -6,7 +6,13 @@
 
 FaseTime::FaseTime() :gen(std::random_device{}()), notemode(0, 4)
 {
-	
+	//Playerを見る
+	player = FindGO<Player>("player");
+
+	game = FindGO<Game>("game");
+
+	//UIを見る
+	ui = FindGO<UI>("ui");
 }
 
 FaseTime::~FaseTime()
@@ -16,11 +22,6 @@ FaseTime::~FaseTime()
 
 void FaseTime::Update()
 {
-	//Playerを見る
-	player = FindGO<Player>("player");
-
-	game = FindGO<Game>("game");
-
 	if (game->isInGame == false)
 	{
 		return;
@@ -30,9 +31,6 @@ void FaseTime::Update()
 	{
 		return;
 	}
-
-	//UIを見る
-	ui = FindGO<UI>("ui");
 
 	if (ui->IsChange == false)
 	{

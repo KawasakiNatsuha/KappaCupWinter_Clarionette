@@ -2,6 +2,7 @@
 
 class Player;
 class FaseTime;
+class Platform;
 
 class EnemyBullet :public IGameObject
 {
@@ -41,6 +42,9 @@ private:
 	Player* player;
 	//弾の一括削除用
 	FaseTime* faseTime;
+
+	//初期化できたか
+	bool isInit = false;
 };
 
 

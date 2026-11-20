@@ -3,6 +3,7 @@
 #include "Enemy.h"
 #include "UI.h"
 #include "FaseTime.h"
+#include "Platform.h"
 
 Bullet::Bullet()
 {
@@ -28,6 +29,10 @@ void Bullet::Fire(const Vector3& pos, const Vector3& dir,int attack,int bulletNu
 
 	bulletModel[BulletNumber].SetPosition(bulletPos);
 
+	ui = FindGO<UI>("ui");
+	faseTime = FindGO<FaseTime>("faseTime");
+	enemy = FindGO<Enemy>("enemy");
+
 	Activate();
 }
 
@@ -39,9 +44,6 @@ void Bullet::Update()
 		return;
 	}
 
-	ui = FindGO<UI>("ui");
-	faseTime = FindGO<FaseTime>("faseTime");
-
 	if (ui == nullptr)
 	{
 		Deactivate();
@@ -50,6 +52,16 @@ void Bullet::Update()
 	if (faseTime->nowFase == FaseTime::Fase::evadeFase)
 	{
 		Deactivate();
+	}
+
+	//休符との衝突判定
+	for (auto platform : FindGOs<Platform>("wall2"))
+	{
+		Vector3 diff = platform->notePos - bulletPos;
+		if (diff.LengthSq() <= 1000.0f)
+		{
+			platform->Hit(2, 0);
+		}
 	}
 
 	BulletMove();
@@ -85,7 +97,6 @@ void Bullet::BulletMove()
 
 void Bullet::Hit()
 {
-	enemy = FindGO<Enemy>("enemy");
 	if (enemy != nullptr)
 	{
 		//当たり判定

@@ -40,9 +40,11 @@ public:
 
 	int PhaseIndex;
 
+	EnButton chooseButton = enButtonA;
+
 private:
 	//インゲーム中のUI。0は画面全体の固定UI、1は自分のHPバー、2は敵のHPバー、3はHPバーの背景、4は照準。
-	SpriteRender InGameUI[5];
+	SpriteRender InGameUI[6];
 	//現在の音符を表すUI。player、platform等の配列番号と一致している。
 	SpriteRender noteUI[5];
 	//フェーズ切り替えの際のUI。0はプレイヤーの攻撃フェーズ、1は敵の攻撃フェーズに切り替わる際の画像

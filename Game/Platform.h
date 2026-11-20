@@ -14,7 +14,7 @@ public:
 	void Update();
 	void Render(RenderContext& rc);
 	void InitPlatform();
-	void Hit(int Index);
+	void Hit(int Index, int attack);
 	void Init();
 
 	//この足場の座標

@@ -11,6 +11,7 @@
 #include "UI.h"
 #include "Bullet.h"
 #include "Sound.h"
+#include "Pause.h"
 
 bool Game::Start()
 {	
@@ -18,9 +19,10 @@ bool Game::Start()
 	ui = NewGO<UI>(0, "ui");
 	player = NewGO<Player>(0, "player");
 	gameCamera = NewGO<GameCamera>(0, "gamecamera");
-	debugStage = NewGO<DebugStage>(0, "debugstage");
+	//debugStage = NewGO<DebugStage>(0, "debugstage");
 	enemy = NewGO<Enemy>(0, "enemy");
 	faseTime = NewGO<FaseTime>(0, "faseTime");
+	NewGO<Pause>(0, "puase");
 
 	//音
 	sound = NewGO<Sound>(0, "sound");
@@ -50,13 +52,12 @@ bool Game::Start()
 
 void Game::Update()
 {
-	/*modelRender.PlayAnimation(enAnimationClip_Idle);
-	modelRender.Update();*/
+	
 }
 
 void Game::Render(RenderContext& rc)
 {
-	/*modelRender.Draw(rc);*/
+	
 }
 
 void Game::Blinking(float interval, ModelRender& model, RenderContext& rc)

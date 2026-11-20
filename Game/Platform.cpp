@@ -40,7 +40,14 @@ void Platform::InitPlatform()
 
 	note[noteIndex].SetPosition(notePos);
 	note[noteIndex].SetRotation(noteRotate);
-	note[noteIndex].SetScale(1.5f, 1.5f, 1.5f);
+	if (noteIndex != 4)
+	{
+		note[noteIndex].SetScale(1.5f, 1.5f, 1.5f);
+	}
+	if (noteIndex == 3)
+	{
+		note[noteIndex].SetScale(3.0f, 3.0f, 3.0f);
+	}
 	note[noteIndex].Update();
 	noteObject.CreateFromModel(note[noteIndex].GetModel(), note[noteIndex].GetModel().GetWorldMatrix());
 
@@ -52,39 +59,6 @@ void Platform::InitPlatform()
 
 void Platform::Update()
 {
-	faseTime = FindGO<FaseTime>("faseTime");
-
-	if (isInit == true)
-	{
-		//四分休符の場合
-		if (noteIndex == 3)
-		{
-			enemyBullet = FindGO<EnemyBullet>("enemyBullet");
-			if (enemyBullet != nullptr)
-			{
-				Vector3 diff = enemyBullet->bulletPos - notePos;
-				if (diff.Length() < 50.0f)
-				{
-					Hit(1);
-				}
-			}
-		}
-
-		//二分休符の場合
-		if (noteIndex == 4)
-		{
-			bullet = FindGO<Bullet>("bullet");
-			if (enemyBullet != nullptr)
-			{
-				Vector3 diff = bullet->bulletPos - notePos;
-				if (diff.Length() < 50.0f)
-				{
-					Hit(2);
-				}
-			}
-		}
-	}
-
 	//足場の寿命が来ると削除
 	if (dethFase == faseTime->TurnCount - crieteFase)
 	{
@@ -98,13 +72,12 @@ void Platform::Update()
 	}
 }
 
-void Platform::Hit(int Index)
+void Platform::Hit(int Index, int attack)
 {
 	//敵の弾を防ぐ
-	if (Index == 1)
+	if (noteIndex == 3 && Index == 1)
 	{
-		platformHP -= enemyBullet->Attack;
-		enemyBullet->Deactivate();
+		platformHP -= attack;
 
 		if (platformHP <= 0)
 		{
@@ -112,7 +85,7 @@ void Platform::Hit(int Index)
 		}
 	}
 	//自分の弾を強化する
-	else
+	else if (noteIndex == 4 && Index == 2)
 	{
 		if (bullet->IsBuff == false)
 		{

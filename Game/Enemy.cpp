@@ -13,7 +13,7 @@ Enemy::Enemy() :gen(std::random_device{}()), mode(1, 6), offset(-100, 100)
 	testModel.Init("Assets/modelData/unityChan.tkm");
 
 	//オブジェクトプールの初期化
-	m_bulletPool.Init(100, "EnemyBullet");
+	m_bulletPool.Init(50, "EnemyBullet");
 }
 
 void Enemy::Init(int hp, int attack, float CoolTime, float MoveSpeed, float ChangeMoveModeTime)
@@ -28,6 +28,10 @@ void Enemy::Init(int hp, int attack, float CoolTime, float MoveSpeed, float Chan
 	position = { 100.0f,100.0f,1000.0f };
 	testModel.SetPosition(position);
 	testModel.Update();
+
+	ui = FindGO<UI>("ui");
+	player = FindGO<Player>("player");
+	faseTime = FindGO<FaseTime>("faseTime");
 }
 
 Enemy::~Enemy()
@@ -37,9 +41,6 @@ Enemy::~Enemy()
 
 void Enemy::Update()
 {
-	ui = FindGO<UI>("ui");
-	player = FindGO<Player>("player");
-
 	if (player->isWait == true)
 	{
 		return;
@@ -50,16 +51,17 @@ void Enemy::Update()
 		return;
 	}
 
-	faseTime = FindGO<FaseTime>("faseTime");
-
 	deltaTime = g_gameTime->GetFrameDeltaTime();
 
 	testModel.Update();
 
 	//回避フェーズ時のみ攻撃処理
-	if (faseTime->nowFase == FaseTime::Fase::evadeFase && nowCoolTime <= 0.0f)
+	if (faseTime->nowFase == FaseTime::Fase::evadeFase)
 	{
-		Attack(AttackPower);
+		if (nowCoolTime <= 0.0f)
+		{
+			Attack(AttackPower);
+		}
 	}
 	else
 	{
@@ -130,7 +132,7 @@ void Enemy::Attack(int attackPower)
 void Enemy::Move()
 {
 	//攻撃フェーズは回避
-	if (faseTime->nowFase == Player::PlayerMode::attack)
+	if (faseTime->nowFase == FaseTime::Fase::attackFase)
 	{
 		switch (moveMode)
 		{
@@ -191,7 +193,7 @@ void Enemy::Move()
 	}
 	if (position.x < -1000.0f)
 	{
-		position.x = 1000.0f;
+		position.x = -1000.0f;
 	}
 
 	testModel.SetPosition(position);

@@ -26,6 +26,10 @@ UI::UI()
 	CardPos[0] = { -600.0f,1000.0f,0.0f };
 	CardPos[1] = { 0.0f,1000.0f,0.0f };
 	CardPos[2] = { 600.0f,1000.0f,0.0f };
+
+	faseTime = FindGO<FaseTime>("faseTime");
+	player = FindGO<Player>("player");
+	game = FindGO<Game>("game");
 }
 
 UI::~UI()
@@ -40,6 +44,7 @@ void UI::InitUI()
 	InGameUI[2].Init("Assets/sprite/enemyHP.DDS", 1920.0f, 1080.0f);
 	InGameUI[3].Init("Assets/sprite/gauge_back.DDS", 1920.0f, 1080.0f);
 	InGameUI[4].Init("Assets/sprite/syouzyun.DDS", 1920.0f, 1080.0f);
+	InGameUI[5].Init("Assets/sprite/rimit.DDS", 1920.0f, 1080.0f);
 
 	noteUI[0].Init("Assets/sprite/quoter.DDS", 1920.0f, 1080.0f);
 	noteUI[1].Init("Assets/sprite/duplet.DDS", 1920.0f, 1080.0f);
@@ -89,11 +94,9 @@ void UI::InitUI()
 
 void UI::Update()
 {
-	faseTime = FindGO<FaseTime>("faseTime");
-	player = FindGO<Player>("player");
-
 	if (player == nullptr)
 	{
+		player = FindGO<Player>("player");
 		return;
 	}
 
@@ -256,7 +259,7 @@ void UI::ChangeAction()
 void UI::CardLottery()
 {
 	//アタックフェーズになったんならカード抽選イベント
-	if (faseTime->nowFase == Player::PlayerMode::attack)
+	if (faseTime->nowFase == FaseTime::Fase::attackFase)
 	{
 		//呼び出されたらカードが順番に上から降りてくる
 		switch (State)
@@ -391,12 +394,10 @@ void UI::CardLottery()
 			}
 			ChooseTime[1].Update();
 
-			if (g_pad[0]->IsTrigger(enButtonA))
+			if (g_pad[0]->IsTrigger(chooseButton))
 			{
 				//ここで効果音再生
 				game->IsPlaySound(12);
-
-				Player* player = FindGO<Player>("player");
 				player->player_noteIndex = faseTime->nowNoteIndex[cardCoose];
 
 				State = fadeOut;
@@ -420,6 +421,11 @@ void UI::CardLottery()
 
 void UI::GameOber(RenderContext& rc)
 {
+	if (faseTime == nullptr)
+	{
+		faseTime = FindGO<FaseTime>("faseTime");
+	}
+
 	GameOberUI[0].Draw(rc);
 
 	coloer += 0.005f;
@@ -451,7 +457,6 @@ void UI::GameOber(RenderContext& rc)
 			//コンティニューの場合
 			if (carPos.y == 0.0f)
 			{
-				game = FindGO<Game>("game");
 				game->ReSet();
 			}
 		}
@@ -469,13 +474,23 @@ void UI::GameOber(RenderContext& rc)
 
 void UI::Render(RenderContext& rc)
 {
+	if (faseTime == nullptr)
+	{
+		faseTime = FindGO<FaseTime>("faseTime");
+	}
+
 	InGameUI[3].Draw(rc);
 	InGameUI[2].Draw(rc);
 	InGameUI[1].Draw(rc);
 	InGameUI[0].Draw(rc);
 
+	if (player->isRimit == true)
+	{
+		InGameUI[5].Draw(rc);
+	}
+
 	//今のフェーズがわかりやすいようなフィルターをかけてみる
-	if (faseTime->nowFase == Player::PlayerMode::attack)
+	if (faseTime->nowFase == FaseTime::Fase::attackFase)
 	{
 		PhaseUI[0].Draw(rc);
 		InGameUI[4].Draw(rc);

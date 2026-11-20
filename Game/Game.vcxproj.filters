@@ -41,6 +41,9 @@
     <ClCompile Include="EnemyBullet.cpp" />
     <ClCompile Include="UI.cpp" />
     <ClCompile Include="Sound.cpp" />
+    <ClCompile Include="Pause.cpp">
+      <Filter>Sene</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -72,5 +75,8 @@
     <ClInclude Include="EnemyBullet.h" />
     <ClInclude Include="UI.h" />
     <ClInclude Include="Sound.h" />
+    <ClInclude Include="Pause.h">
+      <Filter>Sene</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

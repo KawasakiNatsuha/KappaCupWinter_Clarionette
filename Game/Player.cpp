@@ -37,6 +37,14 @@ Player::Player()
 	fadeOUT.Init("Assets/sprite/black.DDS", 1920.0f, 1080.0f);
 
 	player_noteIndex = 3;
+
+	ui = FindGO<UI>("ui");
+	game = FindGO<Game>("game");
+
+	//現在のフェーズを確認する
+	faseTime = FindGO<FaseTime>("faseTime");
+
+	enemy = FindGO<Enemy>("enemy");
 }
 
 Player::~Player()
@@ -46,25 +54,35 @@ Player::~Player()
 
 void Player::Update()
 {
+	//PlatformManegerがあるかどうか見る
+	platformManeger = FindGO<PlatformManeger>("platformmaneger");
+
 	modelRender.Update();
 
-	ui = FindGO<UI>("ui");
-	game = FindGO<Game>("game");
+	if (faseTime == nullptr)
+	{
+		faseTime = FindGO<FaseTime>("faseTime");
+	}
 
 	if (game->isInGame == false)
 	{
 		return;
 	}
 
-	if (ui->IsChange == true)
+	if (enemy == nullptr)
 	{
-		return;
+		enemy = FindGO<Enemy>("enemy");
 	}
 
-	//PlatformManegerがあるかどうか見る
-	platformManeger = FindGO<PlatformManeger>("platformmaneger");
-	//現在のフェーズを確認する
-	faseTime = FindGO<FaseTime>("faseTime");
+	if (ui->IsChange == true)
+	{
+		//走りアニメーション中だったら止めておく
+		if (playerState == 3 or playerState == 2)
+		{
+			modelRender.PlayAnimation(enAnimationClip_Idle);
+		}
+		return;
+	}
 
 	//クールタイム明けに半透明モデルが無かったら作る
 	if (coolTime <= 0.0f && platformManeger == nullptr && playerMode == installation)
@@ -151,6 +169,13 @@ void Player::Update()
 		GameOber();
 	}
 
+	//スタートボタンでポーズ
+	if (g_pad[0]->IsTrigger(enButtonStart))
+	{
+		isWait = true;
+		isPause = true;
+	}
+
 	modelRender.Update();
 }
 
@@ -224,7 +249,7 @@ void Player::PlayerMove()
 	moveSpeed += right + forward;
 
 	//ダッシュ処理(ジャンプ中は無視される)
-	if (g_pad[0]->IsPress(enButtonB) && playerState != 1)
+	if (g_pad[0]->IsPress(dashButton) && playerState != 1)
 	{
 		//xzの移動速度を0.0fにする。
 		moveSpeed.x = 0.0f;
@@ -258,7 +283,7 @@ void Player::PlayerMove()
 		//重力を無くす。
 		moveSpeed.y = 0.0f;
 		//Aボタンが押されたら。
-		if (g_pad[0]->IsTrigger(enButtonA))
+		if (g_pad[0]->IsTrigger(jumpButton))
 		{
 			//ジャンプさせる。
 			moveSpeed.y = 500.0f;
@@ -274,7 +299,7 @@ void Player::PlayerMove()
 		//重力を発生させる。
 		moveSpeed.y -= 15.0f;
 
-		if (g_pad[0]->IsTrigger(enButtonA) && isJump == true)
+		if (g_pad[0]->IsTrigger(jumpButton) && isJump == true)
 		{
 			//二段ジャンプさせる。
 			moveSpeed.y = 400.0f;
@@ -312,30 +337,15 @@ void Player::PlayerMove()
 	}
 
 	//移動の限界(限界値になるとエフェクト再生)
-	if (position.y > 1000.0f)
+	Vector3 diff = enemy->position - position;
+	if (diff.LengthSq() > 2000.0f * 2000.0f)
 	{
-		position.y = 1000.0f;
-		ui->PlayEffects(2, position + Vector3{ 0.0f,30.0f,0.0f },1);
+		Hit(5);
+		isRimit = true;
 	}
-	/*if (position.x > 1000.0f)
+	else
 	{
-		position.x = 1000.0f;
-		ui->PlayEffects(2, position + Vector3{ 30.0f,0.0f,0.0f });
-	}
-	if (position.x < -1000.0f)
-	{
-		position.x = 1000.0f;
-		ui->PlayEffects(2, position - Vector3{ 3.0f,30.0f,0.0f });
-	}*/
-	if (position.z > 1000.0f)
-	{
-		position.z = 1000.0f;
-		ui->PlayEffects(2, position + Vector3{ 0.0f,0.0f,30.0f },2);
-	}
-	if (position.z < -1000.0f)
-	{
-		position.z = -1000.0f;
-		ui->PlayEffects(2, position - Vector3{ 0.0f,0.0f,30.0f }, 2);
+		isRimit = false;
 	}
 
 	//絵描きさんに座標を教える。
@@ -546,6 +556,11 @@ void Player::Render(RenderContext& rc)
 	{
 		if (isWait == true)
 		{
+			if (isPause == true)
+			{
+				return;
+			}
+
 			if (coloer >= 1.0f)
 			{
 				ui->GameOber(rc);

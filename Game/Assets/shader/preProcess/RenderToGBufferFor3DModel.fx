@@ -97,7 +97,7 @@ SPSOut PSMainCore( SPSIn psIn, int isShadowReciever)
     // メタリックスムースを出力。
     //psOut.metaricShadowSmooth = g_spacular.Sample(g_sampler, psIn.uv);
     
-    psOut.metaricShadowSmooth = float4(0.0, 0.0, 0.0, 0.1);
+    psOut.metaricShadowSmooth = float4(0.0, 0.0, 0.0, 0.001);
     
     // 影パラメータ。
     psOut.metaricShadowSmooth.g = 255.0f * isShadowReciever;

@@ -3,6 +3,7 @@
 class Enemy;
 class UI;
 class FaseTime;
+class Platform;
 
 class Bullet:public IGameObject
 {

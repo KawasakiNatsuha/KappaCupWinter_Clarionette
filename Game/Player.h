@@ -61,6 +61,16 @@ public:
 	int player_noteIndex = 0;	//音符の形状
 
 	bool isWait = false;		//trueのとき他のクラスが停止する
+	bool isRimit = false;		//敵から離れすぎているかどうか
+	bool isPause = false;		//ポーズ中かどうか
+
+	//ボタン。memo::操作感を見ながら調整。
+	EnButton attackButton = enButtonRB2;		//攻撃ボタン。
+	EnButton platformButton = enButtonLB2;		//足場設置ボタン。
+	EnButton switchButton = enButtonRB1;        //モード切替ボタン1。
+	EnButton switchButton2 = enButtonLB1;		//モード切替ボタン2。
+	EnButton jumpButton = enButtonA;			//ジャンプボタン。
+	EnButton dashButton = enButtonB;			//ダッシュボタン。
 
 private:
 	//音符の種類に応じた発射クールタイム。memo::後で増やすよ
@@ -81,15 +91,10 @@ private:
 	//弾用のオブジェクトプール
 	ObjectPool<Bullet> m_bulletPool;
 
-	//ボタン。memo::操作感を見ながら調整。
-	EnButton attackButton = enButtonRB2;		//攻撃ボタン。
-	EnButton platformButton = enButtonLB2;		//足場設置ボタン。
-	EnButton switchButton = enButtonRB1;        //モード切替ボタン1。
-	EnButton switchButton2 = enButtonLB1;		//モード切替ボタン2。
-
 	FaseTime* faseTime;
 	UI* ui;
 	Game* game;
+	Enemy* enemy;
 
 	bool isJump = false;		//二段ジャンプ用
 

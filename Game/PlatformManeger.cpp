@@ -24,20 +24,23 @@ void PlatformManeger::PlatformManegerInit()
 
 	//半透明モデル限定初期化
 	rotX.SetRotationDegX(-90.0f);
-	noteGor[noteGorIndex].SetScale(1.5f, 1.5f, 1.5f);
+	if (noteGorIndex != 4)
+	{
+		noteGor[noteGorIndex].SetScale(1.5f, 1.5f, 1.5f);
+	}
 	if (noteGorIndex == 3)
 	{
 		noteGor[noteGorIndex].SetScale(3.0f, 3.0f, 3.0f);
 	}
 
 	noteGor[noteGorIndex].SetRotation(noteRotate);
+
+	//playerを更新
+	player = FindGO<Player>("player");
 }
 
 void PlatformManeger::Update()
 {
-	//playerを更新
-	player = FindGO<Player>("player");
-
 	if (player->isWait == true)
 	{
 		return;
@@ -97,7 +100,18 @@ void PlatformManeger::Operation()
 void PlatformManeger::PlatformInstallation()
 {
 	//半透明モデルの座標、形状を受け継ぐ
-	platform = NewGO<Platform>(0, "platform");
+	if (noteGorIndex < 3)
+	{
+		platform = NewGO<Platform>(0, "platform");
+	}
+	else if (noteGorIndex == 3)
+	{
+		platform = NewGO<Platform>(0, "wall");
+	}
+	else if (noteGorIndex == 4)
+	{
+		platform = NewGO<Platform>(0, "wall2");
+	}
 	platform->notePos = noteGorPos;
 	platform->noteIndex = noteGorIndex;
 	platform->noteRotate = rotY;

@@ -20,6 +20,7 @@ bool GameCamera::Start()
 	m_toCameraPos.Set(0.0f, 50.0f, -250.0f);
 	//プレイヤーのインスタンスを探す。
 	m_player = FindGO<Player>("player");
+	ui = FindGO<UI>("ui");
 
 	//カメラのニアクリップとファークリップを設定する。
 	g_camera3D->SetNear(1.0f);
@@ -34,9 +35,6 @@ bool GameCamera::Start()
 }
 void GameCamera::Update()
 {
-	ui = FindGO<UI>("ui");
-	m_player = FindGO<Player>("player");
-
 	if (m_player->isWait == true)
 	{
 		return;

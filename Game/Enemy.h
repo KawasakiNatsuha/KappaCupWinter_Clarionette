@@ -31,8 +31,8 @@ public:
 	int EnemyHP = 100;						//HP
 	int EnemyMaxHP = 100;					//最大HP
 	int AttackPower = 5;					//攻撃力
-	float coolTime = 0.1;					//クールタイム
-	float nowCoolTime = 0;					//現在のクールタイム
+	float coolTime = 1.0f;					//クールタイム
+	float nowCoolTime = 0.0f;				//現在のクールタイム
 	float moveSpeed = 0.0f;					//移動速度
 	float changeMoveModeTime = 0.0f;		//移動モードの切り替えペース
 
