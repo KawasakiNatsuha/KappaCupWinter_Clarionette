@@ -41,6 +41,13 @@ private:
 	//テスト用のモデル
 	ModelRender testModel;
 
+	enum EnAnimationClip {		//アニメーション。
+		enAnimationClip_Idle,
+		enAnimationClip_Deth,
+		enAnimationClip_Num,
+	};
+	AnimationClip animationClips[enAnimationClip_Num];		//アニメーションクリップ。
+
 	//弾用のオブジェクトプール
 	ObjectPool<EnemyBullet> m_bulletPool;
 

@@ -10,7 +10,11 @@
 
 Enemy::Enemy() :gen(std::random_device{}()), mode(1, 6), offset(-100, 100)
 {
-	testModel.Init("Assets/modelData/unityChan.tkm");
+	animationClips[enAnimationClip_Idle].Load("Assets/animData/Piano_idle.tka");
+	animationClips[enAnimationClip_Idle].SetLoopFlag(true);
+	animationClips[enAnimationClip_Deth].Load("Assets/animData/Piano_deth.tka");
+	animationClips[enAnimationClip_Deth].SetLoopFlag(false);
+	testModel.Init("Assets/modelData/piano.tkm");
 
 	//オブジェクトプールの初期化
 	m_bulletPool.Init(50, "EnemyBullet");
@@ -102,6 +106,10 @@ void Enemy::Update()
 		testModel.SetRotation(rot);
 	}
 
+	if (EnemyHP > 0)
+	{
+		testModel.PlayAnimation(enAnimationClip_Idle);
+	}
 	testModel.Update();
 }
 
@@ -239,8 +247,16 @@ void Enemy::Render(RenderContext& rc)
 //死亡処理
 void Enemy::IsDie()
 {
-	//リザルト画面作る
-	NewGO<Result>(0, "result");
-	//最後に自分削除
-	//DeleteGO(this);
+	testModel.PlayAnimation(enAnimationClip_Deth);
+	position.y -= 10.0f;
+	testModel.SetPosition(position);
+	testModel.Update();
+
+	if (position.y <= 1000.0f)
+	{
+		//リザルト画面作る
+		NewGO<Result>(0, "result");
+		//最後に自分削除
+		//DeleteGO(this);
+	}
 }
