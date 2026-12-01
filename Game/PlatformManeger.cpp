@@ -16,11 +16,26 @@ PlatformManeger::~PlatformManeger()
 void PlatformManeger::PlatformManegerInit()
 {
 	//モデル読み込み
-	noteGor[0].IniTranslucent("Assets/modelData/note_quarterNote_Gor.tkm");
-	noteGor[1].IniTranslucent("Assets/modelData/note2_Gor.tkm");
-	noteGor[2].IniTranslucent("Assets/modelData/note3_Gor.tkm");
-	noteGor[3].IniTranslucent("Assets/modelData/quarterRest_Gor.tkm");
-	noteGor[4].IniTranslucent("Assets/modelData/halfRest_Gor.tkm");
+	if (noteGorIndex == 0)
+	{
+		noteGor[0].IniTranslucent("Assets/modelData/note_quarterNote_Gor.tkm");
+	}
+	if (noteGorIndex == 1)
+	{
+		noteGor[1].IniTranslucent("Assets/modelData/note2_Gor.tkm");
+	}
+	if (noteGorIndex == 2)
+	{
+		noteGor[2].IniTranslucent("Assets/modelData/note3_Gor.tkm");
+	}
+	if (noteGorIndex == 3)
+	{
+		noteGor[3].IniTranslucent("Assets/modelData/quarterRest_Gor.tkm");
+	}
+	if (noteGorIndex == 4)
+	{
+		noteGor[4].IniTranslucent("Assets/modelData/halfRest_Gor.tkm");
+	}
 
 	//半透明モデル限定初期化
 	rotX.SetRotationDegX(-90.0f);

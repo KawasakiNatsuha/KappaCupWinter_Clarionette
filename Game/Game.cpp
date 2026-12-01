@@ -12,10 +12,10 @@
 #include "Bullet.h"
 #include "Sound.h"
 #include "Pause.h"
+#include "Title.h"
 
 bool Game::Start()
 {	
-	//memo::まずは最初のテストプレイ用
 	ui = NewGO<UI>(0, "ui");
 	player = NewGO<Player>(0, "player");
 	gameCamera = NewGO<GameCamera>(0, "gamecamera");
@@ -45,7 +45,7 @@ bool Game::Start()
 	//memo::仮のBGM再生
 	IsPlaySound(100);
 
-	isInGame = true;
+	NewGO<Title>(0, "title");
 
 	return true;
 }

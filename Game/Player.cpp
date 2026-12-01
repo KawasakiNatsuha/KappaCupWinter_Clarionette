@@ -83,16 +83,6 @@ void Player::Update()
 		}
 		return;
 	}
-
-	//クールタイム明けに半透明モデルが無かったら作る
-	if (coolTime <= 0.0f && platformManeger == nullptr && playerMode == installation)
-	{
-		platformManeger = NewGO<PlatformManeger>(0, "platformmaneger");
-		//現在のモデルの形状を教える
-		platformManeger->noteGorIndex = player_noteIndex;
-		//引継ぎが終わったら初期化
-		platformManeger->PlatformManegerInit();
-	}
 	
 	if (isWait == false)
 	{
@@ -105,6 +95,16 @@ void Player::Update()
 	//アタックフェーズのときの処理
 	if (faseTime->nowFase == FaseTime::Fase::attackFase)
 	{
+		//クールタイム明けに半透明モデルが無かったら作る
+		if (coolTime <= 0.0f && platformManeger == nullptr && playerMode == installation)
+		{
+			platformManeger = NewGO<PlatformManeger>(0, "platformmaneger");
+			//現在のモデルの形状を教える
+			platformManeger->noteGorIndex = player_noteIndex;
+			//引継ぎが終わったら初期化
+			platformManeger->PlatformManegerInit();
+		}
+
 		//攻撃ボタンで攻撃or設置
 		if (g_pad[0]->IsPress(attackButton) && coolTime <= 0.0f)
 		{

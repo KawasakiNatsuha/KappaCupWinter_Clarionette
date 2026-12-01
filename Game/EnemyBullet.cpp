@@ -74,7 +74,7 @@ void EnemyBullet::Update()
 			Deactivate();
 			break;
 		}
-		else if (diffUp.LengthSq() <= 2000.0f)
+		else if (diffUp.LengthSq() <= 4000.0f)
 		{
 			platform->Hit(1, Attack);
 			isInit = false;

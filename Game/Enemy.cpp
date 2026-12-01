@@ -32,6 +32,7 @@ void Enemy::Init(int hp, int attack, float CoolTime, float MoveSpeed, float Chan
 	ui = FindGO<UI>("ui");
 	player = FindGO<Player>("player");
 	faseTime = FindGO<FaseTime>("faseTime");
+	game = FindGO<Game>("game");
 }
 
 Enemy::~Enemy()
@@ -52,8 +53,6 @@ void Enemy::Update()
 	}
 
 	deltaTime = g_gameTime->GetFrameDeltaTime();
-
-	testModel.Update();
 
 	//回避フェーズ時のみ攻撃処理
 	if (faseTime->nowFase == FaseTime::Fase::evadeFase)
@@ -102,6 +101,8 @@ void Enemy::Update()
 		rot *= offsetRot;
 		testModel.SetRotation(rot);
 	}
+
+	testModel.Update();
 }
 
 void Enemy::OnHit(int damage)
