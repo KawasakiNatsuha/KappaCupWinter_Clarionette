@@ -54,6 +54,11 @@ void Title::Update()
 
 		if (g_pad[0]->IsTrigger(startButton))
 		{
+			if (startON == false)
+			{
+				return;
+			}
+
 			if (select == true)
 			{
 				//スタート

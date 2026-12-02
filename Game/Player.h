@@ -72,6 +72,9 @@ public:
 	EnButton jumpButton = enButtonA;			//ジャンプボタン。
 	EnButton dashButton = enButtonB;			//ダッシュボタン。
 
+	SpriteRender fadeOUT;			//ゲームオーバー時のフェードアウト用の黒画像
+	float coloer = 0.0f;			//フェードアウトに使う不透明度
+
 private:
 	//音符の種類に応じた発射クールタイム。memo::後で増やすよ
 	float noteCoolTime[3] =
@@ -103,8 +106,5 @@ private:
 	int fallCount = 0;			//連続落下した回数(3回以上で初期の足場に戻る)
 	bool inDamage = false;		//ダメージ後の無敵時間中か
 	float invincibleTime = 3.0f;	//無敵時間
-
-	SpriteRender fadeOUT;			//ゲームオーバー時のフェードアウト用の黒画像
-	float coloer = 0.0f;			//フェードアウトに使う不透明度
 };
 

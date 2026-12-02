@@ -46,6 +46,12 @@ Enemy::~Enemy()
 
 void Enemy::Update()
 {
+	//死亡処理
+	if (EnemyHP <= 0)
+	{
+		IsDie();
+	}
+
 	if (player->isWait == true)
 	{
 		return;
@@ -82,12 +88,6 @@ void Enemy::Update()
 	{
 		float playertime = deltaTime;
 		nowCoolTime -= playertime;
-	}
-
-	//死亡処理
-	if (EnemyHP <= 0)
-	{
-		IsDie();
 	}
 
 	//playerの方を向く
@@ -242,17 +242,38 @@ void Enemy::Render(RenderContext& rc)
 {
 	testModel.Draw(rc);
 	fontRender.Draw(rc);
+
+	if (EnemyHP <= 0)
+	{
+		player->fadeOUT.Draw(rc);
+	}
 }
 
 //死亡処理
 void Enemy::IsDie()
 {
+	//他のクラスの動きを止める
+	player->isWait = true;
+
+	Vector3 cameraPosition = { position.x + 100.0f,position.y + 100.0f,position.z + 100.0f };
+
+	//敵の上空にカメラを持っていく
+	g_camera3D->SetPosition(cameraPosition);
+	g_camera3D->SetTarget(position);
+	
+
+	if (player->coloer <= 1.0f)
+	{
+		player->coloer += 0.005f;
+		player->fadeOUT.SetMulColor(Vector4(1.0f, 1.0f, 1.0f, player->coloer));
+
+		player->fadeOUT.Update();
+	}
+
 	testModel.PlayAnimation(enAnimationClip_Deth);
-	position.y -= 10.0f;
-	testModel.SetPosition(position);
 	testModel.Update();
 
-	if (position.y <= 1000.0f)
+	if (player->coloer >= 1.0f)
 	{
 		//リザルト画面作る
 		NewGO<Result>(0, "result");
