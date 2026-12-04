@@ -6,6 +6,7 @@
 #include "Player.h"
 #include "Enemy.h"
 #include "Game.h"
+#include "Loading.h"
 
 StageSelect::StageSelect()
 {
@@ -52,9 +53,10 @@ void StageSelect::Update()
 				if (g_pad[0]->IsTrigger(enButtonA))
 				{
 					//ここからバトルの初期化！
-					player->isInGame = true;
+					NewGO<Loading>(0, "loading");
 					game->isInGame = true;
 					game->ReSet();
+					DeleteGO(this);
 				}
 			}
 		}

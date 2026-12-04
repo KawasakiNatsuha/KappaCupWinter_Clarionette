@@ -44,6 +44,9 @@
     <ClCompile Include="Pause.cpp">
       <Filter>Sene</Filter>
     </ClCompile>
+    <ClCompile Include="Loading.cpp">
+      <Filter>Sene</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -76,6 +79,9 @@
     <ClInclude Include="UI.h" />
     <ClInclude Include="Sound.h" />
     <ClInclude Include="Pause.h">
+      <Filter>Sene</Filter>
+    </ClInclude>
+    <ClInclude Include="Loading.h">
       <Filter>Sene</Filter>
     </ClInclude>
   </ItemGroup>

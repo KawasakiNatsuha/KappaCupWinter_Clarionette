@@ -3,6 +3,7 @@
 class Game;
 class Player;
 class Enemy;
+class Loading;
 
 class StageSelect:public IGameObject
 {
@@ -44,5 +45,6 @@ private:
 	Player* player;
 	Enemy* enemy;
 	Game* game;
+	Loading* loading;
 };
 
