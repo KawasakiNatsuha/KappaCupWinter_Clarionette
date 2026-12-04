@@ -23,6 +23,7 @@ namespace nsK2Engine {
 		m_textureFilePaths[enSkyCubeType_SunriseToon] = L"Assets/modelData/preset/skyCubeMapSunrise_Toon.dds";
 		//m_textureFilePaths[enSkyCubeType_SpaceToon] = L"Assets/modelData/preset/skyCubeMapSpace_Toon.dds";
 		m_textureFilePaths[enSkyCubeType_SpaceToon_2] = L"Assets/modelData/preset/skyCubeMapSpace_Toon_2.dds";
+		m_textureFilePaths[enSkyCubeType_Orz] = L"Assets/modelData/preset/skyCubeMapOrz.dds";
 	}
 
 	SkyCube::~SkyCube()

@@ -51,7 +51,6 @@ void GameCamera::Update()
 	}
 
 	//カメラを更新。
-
 	g_camera3D->SetNear(1.0f);
 	g_camera3D->SetFar(5000.0f);
 
@@ -104,6 +103,19 @@ void GameCamera::Update()
 	//視点を計算する。
 	Vector3 pos = target + m_toCameraPos;
 
+	//壁抜け防止
+	Vector3 hitPos;
+	PhysicsWorld* physicsWorld = PhysicsWorld::GetInstance();
+	// プレイヤーからカメラまでレイを飛ばす
+	if (physicsWorld->RayTest(target, pos, hitPos))
+	{
+		// 壁の手前にカメラを移動
+		Vector3 direction = pos - target;
+		direction.Normalize();
+
+		pos = hitPos - direction * 20.0f;
+	}
+
 	//メインカメラに注視点と視点を設定する。
 	g_camera3D->SetTarget(target);
 	g_camera3D->SetPosition(pos);
@@ -114,15 +126,6 @@ void GameCamera::Update()
 
 void GameCamera::Reset()
 {
-	//// カメラの初期オフセット
-	//Vector3 cameraOffset(0.0f, 50.0f, -250.0f);
-
-	//// プレイヤーの向きに合わせて回転
-	//m_player->rotation.Apply(cameraOffset);
-
-	//// カメラ位置を更新するための相対位置
-	//m_toCameraPos = cameraOffset;
-
 	Vector3 cameraOffset(0.0f, 50.0f, -250.0f);
 
 	// プレイヤーの向きに合わせる

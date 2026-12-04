@@ -21,5 +21,6 @@ public:
 
 	Vector3 m_cameraResetTarget;
 	bool m_isCameraReset = false;
+	bool Over = false;					//壁の向こう側に行った
 };;
 

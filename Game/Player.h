@@ -60,9 +60,10 @@ public:
 	int MaxHP = 100;			//playerの最大HP
 	int player_noteIndex = 0;	//音符の形状
 
-	bool isWait = false;		//trueのとき他のクラスが停止する
+	bool isWait = true;			//trueのとき他のクラスが停止する
 	bool isRimit = false;		//敵から離れすぎているかどうか
 	bool isPause = false;		//ポーズ中かどうか
+	bool isInGame = false;		//ゲーム(戦闘)中かどうか
 
 	//ボタン。memo::操作感を見ながら調整。
 	EnButton attackButton = enButtonRB2;		//攻撃ボタン。
@@ -106,5 +107,7 @@ private:
 	int fallCount = 0;			//連続落下した回数(3回以上で初期の足場に戻る)
 	bool inDamage = false;		//ダメージ後の無敵時間中か
 	float invincibleTime = 3.0f;	//無敵時間
+
+	FontRender posFont[3];
 };
 

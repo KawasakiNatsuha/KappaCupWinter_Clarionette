@@ -77,6 +77,7 @@ private:
 	//ここからエフェクト
 	Effect HitEfeccts;
 	Effect RimitEffects;
+	Effect Ryuusi;
 
 	//エフェクトの角度
 	Quaternion EfectRotate;

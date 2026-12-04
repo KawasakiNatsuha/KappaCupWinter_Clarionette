@@ -2,6 +2,7 @@
 #include "Title.h"
 #include "Game.h"
 #include <cmath>
+#include "StageSelect.h"
 
 Title::Title()
 {
@@ -38,6 +39,14 @@ void Title::Update()
 		}
 		break;
 	case move:
+		if (g_pad[0]->IsPressAnyKey())
+		{
+			dopagakiButton = true;
+		}
+		else
+		{
+			dopagakiButton = false;
+		}
 		break;
 	case title:
 		if (g_pad[0]->IsTrigger(enButtonLeft) or g_pad[0]->IsTrigger(enButtonRight))
@@ -63,6 +72,7 @@ void Title::Update()
 			{
 				//スタート
 				game->ReSet();
+				NewGO<StageSelect>(0, "stageSelect");
 				DeleteGO(this);
 			}
 			else
@@ -131,7 +141,15 @@ void Title::SpriteUpdate()
 		if (allColoer >= 1.0f)
 		{
 			moveSpeed = nowPos - std::abs(allPos.y);
-			allPos.y += moveSpeed * g_gameTime->GetFrameDeltaTime();
+			//ドパガキモード中は3倍速
+			if (dopagakiButton == true)
+			{
+				allPos.y += moveSpeed * g_gameTime->GetFrameDeltaTime() * 3;
+			}
+			else
+			{
+				allPos.y += moveSpeed * g_gameTime->GetFrameDeltaTime();
+			}
 			all.SetPosition(allPos);
 
 			if (allPos.y >= 540.0f)

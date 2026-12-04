@@ -31,6 +31,7 @@ private:
 	bool select = true;				//カーソルの位置。trueが左(スタート)、falseが右(コンフィグ)
 	bool noteRumine = false;		//trueだと不透明度+、falseだと不透明度-。音符用。
 	bool sentenceRumine = false;	//trueだと不透明度+、falseだと不透明度-。文字用。
+	bool dopagakiButton = false;	//タイトルの移動中、いずれかのボタン入力でドパガキモードになる
 	bool startON = false;			//タイトル到達後、左右どちらかの入力でtrueになる。
 	float noteColoer = 0.5f;		//最初の画面の音符の不透明度。
 	float sentenceColoer = 1.0f;	//最初の画面の文字の不透明度。

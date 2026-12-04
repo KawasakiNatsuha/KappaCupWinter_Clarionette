@@ -10,9 +10,12 @@ UI::UI()
 	//ここからエフェクト
 	EffectEngine::GetInstance()->ResistEffect(0, u"Assets/efecct/Damege_note.efkefc");
 	EffectEngine::GetInstance()->ResistEffect(1,u"Assets/efecct/StageRimit.efkefc");
+	EffectEngine::GetInstance()->ResistEffect(2, u"Assets/efecct/ryuusi.efkefc");
 	HitEfeccts.Init(0);
 	HitEfeccts.SetScale(Vector3(30.0f, 30.0f, 0.0f));
 	RimitEffects.Init(1);
+	Ryuusi.Init(2);
+	Ryuusi.SetScale({ 10.0f,10.0f,10.0f });
 
 	InGameUI[1].SetPosition({ -960.0f,0.0f,0.0f });
 	InGameUI[2].SetPosition({ 960.0f,0.0f,0.0f });
@@ -100,6 +103,17 @@ void UI::Update()
 		return;
 	}
 
+	if (player->isInGame == false)
+	{
+		return;
+	}
+
+	if (Ryuusi.IsPlay() == false)
+	{
+		Ryuusi.SetPosition(player->position);
+		Ryuusi.Play();
+	}
+
 	//HPバーを動かす
 	GageUpdate();
 
@@ -113,6 +127,7 @@ void UI::Update()
 		CardLottery();
 	}
 
+	Ryuusi.Update();
 	HitEfeccts.Update();
 	InGameUI[1].Update();
 	InGameUI[2].Update();
@@ -474,6 +489,11 @@ void UI::GameOber(RenderContext& rc)
 
 void UI::Render(RenderContext& rc)
 {
+	if (player->isInGame == false)
+	{
+		return;
+	}
+
 	if (faseTime == nullptr)
 	{
 		faseTime = FindGO<FaseTime>("faseTime");

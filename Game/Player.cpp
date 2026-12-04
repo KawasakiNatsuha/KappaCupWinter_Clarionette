@@ -36,14 +36,13 @@ Player::Player()
 	//黒画像の読み込み
 	fadeOUT.Init("Assets/sprite/black.DDS", 1920.0f, 1080.0f);
 
+	modelRender.SetPosition({ 0.0f,0.0f,0.0f });
+
 	player_noteIndex = 3;
 
 	ui = FindGO<UI>("ui");
 	game = FindGO<Game>("game");
-
-	//現在のフェーズを確認する
 	faseTime = FindGO<FaseTime>("faseTime");
-
 	enemy = FindGO<Enemy>("enemy");
 }
 
@@ -64,10 +63,10 @@ void Player::Update()
 		faseTime = FindGO<FaseTime>("faseTime");
 	}
 
-	if (game->isInGame == false)
+	/*if (game->isInGame == false)
 	{
 		return;
-	}
+	}*/
 
 	if (enemy == nullptr)
 	{
@@ -84,99 +83,123 @@ void Player::Update()
 		return;
 	}
 	
-	if (isWait == false)
+	PlayerAnimetion();
+
+	if (isInGame == false)
 	{
 		PlayerMove();
 		PlayerRotate();
 		ManagePlayerState();
 	}
-	PlayerAnimetion();
-
-	//アタックフェーズのときの処理
-	if (faseTime->nowFase == FaseTime::Fase::attackFase)
-	{
-		//クールタイム明けに半透明モデルが無かったら作る
-		if (coolTime <= 0.0f && platformManeger == nullptr && playerMode == installation)
-		{
-			platformManeger = NewGO<PlatformManeger>(0, "platformmaneger");
-			//現在のモデルの形状を教える
-			platformManeger->noteGorIndex = player_noteIndex;
-			//引継ぎが終わったら初期化
-			platformManeger->PlatformManegerInit();
-		}
-
-		//攻撃ボタンで攻撃or設置
-		if (g_pad[0]->IsPress(attackButton) && coolTime <= 0.0f)
-		{
-			if (playerMode == attack)
-			{
-				PlayerAttack();
-			}
-		}
-
-		if (g_pad[0]->IsTrigger(platformButton) && coolTime <= 0.0f)
-		{
-			if (playerMode == installation)
-			{
-				platformManeger->PlatformInstallation();
-				//ここで効果音再生
-				game->IsPlaySound(4);
-				coolTime = 1.0f;
-			}
-		}
-
-		//クールタイム中
-		if (coolTime > 0.0f)
-		{
-			float playertime = gametime.GetFrameDeltaTime();
-			coolTime -= playertime;
-		}
-
-		//モード切替
-		if (g_pad[0]->IsTrigger(switchButton))
-		{
-			if (playerMode == installation)
-			{
-				PlayerModeChange(attack);
-			}
-		}
-		else if (g_pad[0]->IsTrigger(switchButton2))
-		{
-			if (playerMode == attack)
-			{
-				PlayerModeChange(installation);
-			}
-		}
-	}
 	else
 	{
-		if (platformManeger != nullptr)
+		if (isWait == false)
 		{
-			DeleteGO(platformManeger);
+			PlayerMove();
+			PlayerRotate();
+			ManagePlayerState();
+		}
+
+		//アタックフェーズのときの処理
+		if (faseTime->nowFase == FaseTime::Fase::attackFase)
+		{
+			//クールタイム明けに半透明モデルが無かったら作る
+			if (coolTime <= 0.0f && platformManeger == nullptr && playerMode == installation)
+			{
+				platformManeger = NewGO<PlatformManeger>(0, "platformmaneger");
+				//現在のモデルの形状を教える
+				platformManeger->noteGorIndex = player_noteIndex;
+				//引継ぎが終わったら初期化
+				platformManeger->PlatformManegerInit();
+			}
+
+			//攻撃ボタンで攻撃or設置
+			if (g_pad[0]->IsPress(attackButton) && coolTime <= 0.0f)
+			{
+				if (playerMode == attack)
+				{
+					PlayerAttack();
+				}
+			}
+
+			if (g_pad[0]->IsTrigger(platformButton) && coolTime <= 0.0f)
+			{
+				if (playerMode == installation)
+				{
+					platformManeger->PlatformInstallation();
+					//ここで効果音再生
+					game->IsPlaySound(4);
+					coolTime = 1.0f;
+				}
+			}
+
+			//クールタイム中
+			if (coolTime > 0.0f)
+			{
+				float playertime = gametime.GetFrameDeltaTime();
+				coolTime -= playertime;
+			}
+
+			//モード切替
+			if (g_pad[0]->IsTrigger(switchButton))
+			{
+				if (playerMode == installation)
+				{
+					PlayerModeChange(attack);
+				}
+			}
+			else if (g_pad[0]->IsTrigger(switchButton2))
+			{
+				if (playerMode == attack)
+				{
+					PlayerModeChange(installation);
+				}
+			}
+		}
+		else
+		{
+			if (platformManeger != nullptr)
+			{
+				DeleteGO(platformManeger);
+			}
+		}
+
+		//足場の上にいるのなら
+		if (characterController.IsOnGround() == true)
+		{
+			buckPosition = position;
+			fallCount = 0;
+		}
+
+		//HPが0でゲームオーバー
+		if (HP <= 0)
+		{
+			GameOber();
+		}
+
+		//スタートボタンでポーズ
+		if (g_pad[0]->IsTrigger(enButtonStart))
+		{
+			isWait = true;
+			isPause = true;
 		}
 	}
-
-	//足場の上にいるのなら
-	if (characterController.IsOnGround() == true)
-	{
-		buckPosition = position;
-		fallCount = 0;
-	}
-
-	//HPが0でゲームオーバー
-	if (HP <= 0)
-	{
-		GameOber();
-	}
-
-	//スタートボタンでポーズ
-	if (g_pad[0]->IsTrigger(enButtonStart))
-	{
-		isWait = true;
-		isPause = true;
-	}
-
 	modelRender.Update();
+
+
+	wchar_t pos[3][256];
+	swprintf_s(pos[0], L"X座標%f", position.x);
+	posFont[0].SetText(pos[0]);
+	posFont[0].SetPosition({ -130.0f,500.0f,0.0f });
+	posFont[0].SetColor(g_vec4White);
+	swprintf_s(pos[1], L"Y座標%f", position.y);
+	posFont[1].SetText(pos[1]);
+	posFont[1].SetPosition({ -130.0f,400.0f,0.0f });
+	posFont[1].SetColor(g_vec4White);
+	swprintf_s(pos[2], L"Z座標%f", position.z);
+	posFont[2].SetText(pos[2]);
+	posFont[2].SetPosition({ -130.0f,300.0f,0.0f });
+	posFont[2].SetColor(g_vec4White);
 }
 
 //モード切替
@@ -336,18 +359,6 @@ void Player::PlayerMove()
 		characterController.SetPosition(position);
 	}
 
-	//移動の限界(限界値になるとエフェクト再生)
-	Vector3 diff = enemy->position - position;
-	if (diff.LengthSq() > 2000.0f * 2000.0f)
-	{
-		Hit(5);
-		isRimit = true;
-	}
-	else
-	{
-		isRimit = false;
-	}
-
 	//絵描きさんに座標を教える。
 	modelRender.SetPosition(position);
 }
@@ -502,6 +513,7 @@ void Player::GameOber()
 {
 	//他のクラスの動きを止める
 	isWait = true;
+	isInGame = false;
 
 	if (inDamage == false)
 	{
@@ -527,6 +539,10 @@ void Player::GameOber()
 
 void Player::Render(RenderContext& rc)
 {
+	posFont[0].Draw(rc);
+	posFont[1].Draw(rc);
+	posFont[2].Draw(rc);
+
 	//無敵時間中なら点滅
 	if (inDamage == true)
 	{

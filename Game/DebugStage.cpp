@@ -3,10 +3,15 @@
 
 DebugStage::DebugStage()
 {
-	modelRender.Init("Assets/modelData/kabe.tkm");
-	modelRender.SetScale(1.0f, 1.0f, 5.0f);
-	modelRender.Update();
-	physicsStaticObject.CreateFromModel(modelRender.GetModel(), modelRender.GetModel().GetWorldMatrix());
+	for (int i = 0;i < maxModel;i++)
+	{
+		modelRender[i].Init("Assets/modelData/Note_Obj.tkm");
+		modelRender[i].SetPosition(positions[i]);
+		quats[i].SetRotationDegY(rots[i]);
+		modelRender->SetRotation(quats[i]);
+		modelRender[i].Update();
+		//physicsStaticObject.CreateFromModel(modelRender[i].GetModel(), modelRender[i].GetModel().GetWorldMatrix());
+	}
 }
 
 DebugStage::~DebugStage()
@@ -14,7 +19,15 @@ DebugStage::~DebugStage()
 
 }
 
+void DebugStage::Update()
+{
+
+}
+
 void DebugStage::Render(RenderContext& rc)
 {
-	modelRender.Draw(rc);
+	for (int i = 0;i < maxModel;i++)
+	{
+		modelRender[i].Draw(rc);
+	}
 }
