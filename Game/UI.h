@@ -28,7 +28,8 @@ public:
 	/// <param name="effectNumber">再生したいエフェクトの番号。1=敵に音符が当たった際のエフェクト/2=ステージの限界点に到達した際のエフェクト</param>
 	/// <param name="position">エフェクトを表示する座標</param>
 	/// <param name="rotate">座標限界の時のみ使う。1でX軸回転、2でY軸回転となる</param>
-	void PlayEffects(int effectNumber, Vector3 position, int rotate = 0);
+	/// <param name="itemIndex">アイテムの種類。</param>
+	void PlayEffects(int effectNumber, Vector3 position, int rotate = 0, int itemIndex = 0);
 
 	/// <summary>
 	/// カード抽選演出。
@@ -75,9 +76,10 @@ private:
 	CardStep State;
 
 	//ここからエフェクト
-	Effect HitEfeccts;
-	Effect RimitEffects;
-	Effect Ryuusi;
+	Effect HitEfeccts;			//攻撃が敵に命中したときのエフェクト
+	Effect RimitEffects;		//ステージの端に言ったら出る予定だったエフェクト(もう却下)
+	Effect Ryuusi;				//なんか情報量増やすための粒子エフェクト
+	Effect Item[6];				//アイテムのエフェクト(0=ハイライト用の灰色、1=紫、2=緑、3=赤、4=青、5=オレンジ)
 
 	//エフェクトの角度
 	Quaternion EfectRotate;

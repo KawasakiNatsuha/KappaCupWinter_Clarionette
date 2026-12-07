@@ -11,11 +11,23 @@ UI::UI()
 	EffectEngine::GetInstance()->ResistEffect(0, u"Assets/efecct/Damege_note.efkefc");
 	EffectEngine::GetInstance()->ResistEffect(1,u"Assets/efecct/StageRimit.efkefc");
 	EffectEngine::GetInstance()->ResistEffect(2, u"Assets/efecct/ryuusi.efkefc");
+	EffectEngine::GetInstance()->ResistEffect(3, u"Assets/efecct/gray.efkefc");
+	EffectEngine::GetInstance()->ResistEffect(4, u"Assets/efecct/puple.efkefc");
+	EffectEngine::GetInstance()->ResistEffect(5, u"Assets/efecct/green.efkefc");
+	EffectEngine::GetInstance()->ResistEffect(6, u"Assets/efecct/red.efkefc");
+	EffectEngine::GetInstance()->ResistEffect(7, u"Assets/efecct/blue.efkefc");
+	EffectEngine::GetInstance()->ResistEffect(7, u"Assets/efecct/orange.efkefc");
+
 	HitEfeccts.Init(0);
 	HitEfeccts.SetScale(Vector3(30.0f, 30.0f, 0.0f));
 	RimitEffects.Init(1);
 	Ryuusi.Init(2);
 	Ryuusi.SetScale({ 10.0f,10.0f,10.0f });
+	for (int i = 0;i < 5;i++)
+	{
+		Item[i].Init(i + 3);
+		Item[i].SetScale({ 50.0f,50.0f,50.0f });
+	}
 
 	InGameUI[1].SetPosition({ -960.0f,0.0f,0.0f });
 	InGameUI[2].SetPosition({ 960.0f,0.0f,0.0f });
@@ -194,7 +206,7 @@ void UI::FontUI(RenderContext& rc)
 	NumberFont[one].Draw(rc);
 }
 
-void UI::PlayEffects(int effectNumber, Vector3 position, int rotate)
+void UI::PlayEffects(int effectNumber, Vector3 position, int rotate,int itemIndex)
 {
 	switch (effectNumber)
 	{
@@ -214,6 +226,10 @@ void UI::PlayEffects(int effectNumber, Vector3 position, int rotate)
 		}
 		RimitEffects.SetRotation(EfectRotate);
 		RimitEffects.Play();
+	case 3:
+		Item[itemIndex].SetPosition(position);
+		Item[itemIndex].Play();
+		break;
 	default:
 		break;
 	}

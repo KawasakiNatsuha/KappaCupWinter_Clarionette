@@ -63,11 +63,6 @@ void Player::Update()
 		faseTime = FindGO<FaseTime>("faseTime");
 	}
 
-	/*if (game->isInGame == false)
-	{
-		return;
-	}*/
-
 	if (enemy == nullptr)
 	{
 		enemy = FindGO<Enemy>("enemy");

@@ -4,7 +4,7 @@
 #include "UI.h"
 #include "Game.h"
 
-FaseTime::FaseTime() :gen(std::random_device{}()), notemode(0, 4)
+FaseTime::FaseTime() :gen(std::random_device{}()), notemode(0, 4),item(0,99),itemPos(-99,99)
 {
 	//Playerを見る
 	player = FindGO<Player>("player");
@@ -62,6 +62,47 @@ void FaseTime::Update()
 		{
 			player->PlayerModeChange(Player::PlayerMode::installation);
 		}
+
+		//アイテムが発生しているなら
+		if (isItem == true)
+		{
+			int itemIndex = 0;
+			int itemRandom = item(gen) % 100;				//種類の抽選
+			if (player->HP <= 50)							//HPが5割以下なら弾帳消しとジャンプ回数+の確率アップ
+			{
+
+			}
+			else if (player->HP <= 30)						//HPが3割以下なら更に回復の確率アップ
+			{
+
+			}
+			else											//元気なら等倍
+			{
+				if (itemRandom <= 20)
+				{
+					itemIndex = 1;						//紫。敵の弾帳消し
+				}
+				else if (itemRandom <= 40)
+				{
+					itemIndex = 2;						//緑。回復
+				}
+				else if (itemRandom <= 60)
+				{
+					itemIndex = 3;						//赤。攻撃アップ
+				}
+				else if (itemRandom <= 80)
+				{
+					itemIndex = 4;						//青。弾のスピードアップとCT短縮
+				}
+				else
+				{
+					itemIndex = 5;						//オレンジ。二段ジャンプの回数+1
+				}
+			}
+
+			ui->PlayEffects(3, randPos, 0, 0);			//ここで本当のアイテム発生！
+		}
+
 		nowFase = evadeFase;
 
 		//ここで効果音再生
@@ -80,6 +121,40 @@ void FaseTime::Update()
 
 		//ここで効果音再生
 		game->IsPlaySound(8);
+
+		//更にアイテムが発生するかどうかの抽選
+		int itemRand = 30;						//初期値は30%
+		itemRand += isBefereItem * 10;			//アイテム発生がないターン数×10%を加算
+		if (player->HP <= 30)					//プレイヤーHPが三割以下のとき
+		{
+			itemRand += 10;						//更に10%加算
+		}
+		if (itemRand > 100)
+		{
+			itemRand = 100;
+		}
+		int random = item(gen) % 100;
+		if (random < itemRand)					//アイテム発生！(今は灰色のハイライト表示)
+		{
+			do
+			{
+				randPos =
+				{
+					player->position.x + itemPos(gen) * 5,
+					player->position.y + itemPos(gen) * 3,
+					player->position.z + itemPos(gen) * 5
+				};
+
+			} while ((randPos - player->position).Length() < 100.0f);		//一定範囲内ならやりなおし
+			ui->PlayEffects(3, randPos, 0, 0);								//灰色エフェクト表示
+			isBefereItem = 0;												//経過ターンリセット
+			isItem = true;
+		}
+		else
+		{
+			isBefereItem++;			//アイテム発生がなかったら経過ターン記録
+			isItem = false;
+		}
 
 		while (true)
 		{

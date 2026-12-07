@@ -20,8 +20,8 @@ public:
 		evadeFase,
 	};
 	Fase nowFase = evadeFase;		//現在のフェーズ
-	int TurnCount = 0;		//経過ターン
-	int faseTimer = 0;     //制限時間(変わる方)
+	int TurnCount = 0;				//経過ターン
+	int faseTimer = 0;				//制限時間(変わる方)
 
 	//抽選された音符(三択)
 	int nowNoteIndex[3];
@@ -38,5 +38,11 @@ private:
 	
 	std::mt19937 gen;		//乱数
 	std::uniform_int_distribution<int> notemode;		//音符の種類抽選
+	std::uniform_int_distribution<int> item;			//アイテムが出るかどうか
+	std::uniform_int_distribution<int> itemPos;			//アイテムの種類
+
+	int isBefereItem = 0;								//前回アイテムが発生したターンと現在のターンの差
+	bool isItem = false;								//アイテムが発生しているかどうか
+	Vector3 randPos;									//アイテムが発生する座標
 };
 

@@ -45,6 +45,8 @@ void Loading::Update()
 		if (g_pad[0]->IsPressAnyKey() == true)
 		{
 			player->isInGame = true;
+			player->position = { 0.0f,0.0f,0.0f };
+			player->rotation.SetRotationDegY(0.0f);
 			DeleteGO(this);
 		}
 	}
