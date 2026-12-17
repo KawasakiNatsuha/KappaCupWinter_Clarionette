@@ -13,6 +13,7 @@
 #include "Sound.h"
 #include "Pause.h"
 #include "Title.h"
+#include "Result.h"
 
 bool Game::Start()
 {	
@@ -39,6 +40,13 @@ bool Game::Start()
 
 	NewGO<Title>(0, "title");
 
+	platform = NewGO<Platform>(0, "platform");
+	platform->noteIndex = 2;
+	platform->InitPlatform();
+
+	//test.Init("Assets/modelData/clari.tkm");
+	NewGO<Result>;
+
 	return true;
 }
 
@@ -49,7 +57,7 @@ void Game::Update()
 
 void Game::Render(RenderContext& rc)
 {
-	
+	//test.Draw(rc);
 }
 
 void Game::Blinking(float interval, ModelRender& model, RenderContext& rc)
@@ -70,14 +78,13 @@ void Game::Blinking(float interval, ModelRender& model, RenderContext& rc)
 //初期化・リセット
 void Game::ReSet()
 {
-	if (isInGame == true)
+	if (isInGame == false)
 	{
-		if (enemy == nullptr)
+		enemy = FindGO<Enemy>("enemy");
+		if (enemy != nullptr)
 		{
-			enemy = NewGO<Enemy>(0, "enemy");
-			debugStage = NewGO<DebugStage>(0, "debugstage");
+			DeleteGO(enemy);
 		}
-		enemy->Init(100, 10, 0.1f, 100.0f, 1.0f);
 	}
 	for (auto platforms : FindGOs<Platform>("platform"))
 	{
@@ -97,11 +104,14 @@ void Game::ReSet()
 	}
 	player->Init();
 	faseTime->Init();
-	//初期足場
-	platform = NewGO<Platform>(0, "platform");
-	platform->noteIndex = 2;
-	platform->InitPlatform();
-	if (isInGame == false)
+	if (isInGame == true)
+	{
+		//初期足場
+		platform = NewGO<Platform>(0, "platform");
+		platform->noteIndex = 2;
+		platform->InitPlatform();
+	}
+	if (isInGame == false && platform != nullptr)
 	{
 		DeleteGO(platform);
 	}

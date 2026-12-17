@@ -44,5 +44,6 @@ private:
 	int isBefereItem = 0;								//前回アイテムが発生したターンと現在のターンの差
 	bool isItem = false;								//アイテムが発生しているかどうか
 	Vector3 randPos;									//アイテムが発生する座標
+	int itemIndex = 0;									//発生するアイテムの種類
 };
 

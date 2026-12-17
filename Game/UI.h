@@ -36,6 +36,19 @@ public:
 	/// </summary>
 	void CardLottery();
 
+	//アイテムが出現したときの通知
+	void PlayItem();
+
+	//アイテムをゲットしたときの通知
+	void GetItem(int index)
+	{
+		itemIndex = index - 1;
+		itemGet = true;
+	}
+
+	//アイテムの消去
+	void DeleteItem();
+
 	//フェーズ切り替え演出中かどうか
 	bool IsChange = false;
 
@@ -63,6 +76,10 @@ private:
 	SpriteRender GameOberUI[3];
 	//プレイヤーのモードを可視化するためのUI。
 	SpriteRender PlayerModeUI[3];
+	//アイテムが出現したことを通知するためのUI。
+	SpriteRender ItemSpon;
+	//アイテムをゲットしたことを通知するためのUI。
+	SpriteRender isGetItem[5];
 	
 	//カードの座標。
 	Vector3 CardPos[3];
@@ -80,6 +97,7 @@ private:
 	Effect RimitEffects;		//ステージの端に言ったら出る予定だったエフェクト(もう却下)
 	Effect Ryuusi;				//なんか情報量増やすための粒子エフェクト
 	Effect Item[6];				//アイテムのエフェクト(0=ハイライト用の灰色、1=紫、2=緑、3=赤、4=青、5=オレンジ)
+	Effect BuffEffect[3];		//バフ効果のエフェクト(0=攻撃力アップ、1=弾性能アップ、2=ジャンプ回数追加)
 
 	//エフェクトの角度
 	Quaternion EfectRotate;
@@ -98,6 +116,13 @@ private:
 	float coloer = 0.0f;				//フェードインのための不透明度
 	Vector3 carPos;						//ゲームオーバー時のカーソルの座標
 	bool Reset = false;
+	bool IsitemSpon = false;			//アイテム出現しているか。表示が終わればfalse
+	Vector3 SpomPos;					//出現通知の座標
+	bool itemGet = false;				//アイテムをゲットした通知が表示されているかどうか
+	int itemIndex = 0;					//通知に使うアイテムの種類
+	Vector3 GetPos;						//ゲット通知の座標
+	bool isBuffEffect = false;			//バフエフェクトが出る
+	int buffIndex = 0;
 
 	FaseTime* faseTime;
 	Game* game;

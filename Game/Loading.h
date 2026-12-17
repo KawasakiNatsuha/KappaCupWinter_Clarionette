@@ -1,6 +1,8 @@
 #pragma once
 
 class Player;
+class Enemy;
+class DebugStage;
 
 class Loading:public IGameObject
 {
@@ -9,6 +11,8 @@ public:
 	~Loading();
 	void Update();
 	void Render(RenderContext& rc);
+
+	int stageNumber = 0;			//ステージの番号
 private:
 	SpriteRender back;				//ローディング画面の背景
 	SpriteRender finishBack;		//ローディング終了後の背景
@@ -18,5 +22,7 @@ private:
 	float topixDeltaTime = 0;		//今のトピックスが表示されてからの経過時間
 
 	Player* player;
+	Enemy* enemy;
+	DebugStage* debugStage;
 };
 

@@ -33,8 +33,15 @@ bool GameCamera::Start()
 
 	return true;
 }
+
 void GameCamera::Update()
 {
+	if (m_player->pleseCameraReset == true)
+	{
+		m_toCameraPos.Set(0.0f, 50.0f, -250.0f);
+		m_player->pleseCameraReset = false;
+	}
+
 	if (m_player->isWait == true)
 	{
 		return;

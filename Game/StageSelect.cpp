@@ -27,6 +27,9 @@ StageSelect::StageSelect()
 
 	player = FindGO<Player>("player");
 	game = FindGO<Game>("game");
+
+	loading = NewGO<Loading>(0, "loading");
+	loading->Deactivate();
 }
 
 StageSelect::~StageSelect()
@@ -53,7 +56,8 @@ void StageSelect::Update()
 				if (g_pad[0]->IsTrigger(enButtonA))
 				{
 					//ここからバトルの初期化！
-					NewGO<Loading>(0, "loading");
+					loading->Activate();
+					loading->stageNumber = i;
 					game->isInGame = true;
 					game->ReSet();
 					DeleteGO(this);

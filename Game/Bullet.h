@@ -50,7 +50,7 @@ private:
 	GameTime gameTime;
 
 	// 弾が飛んだ距離の上限
-	float m_maxDistance = 3000.0f;
+	float m_maxDistance = 2500.0f;
 
 	// 発射地点
 	Vector3 m_startPos;

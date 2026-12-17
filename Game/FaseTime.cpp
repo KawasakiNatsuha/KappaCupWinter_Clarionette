@@ -49,6 +49,28 @@ void FaseTime::Update()
 		}
 	}
 
+	//敵のフェーズ時のみアイテムが発生している場合
+	if (nowFase == evadeFase && isItem == true)
+	{
+		Vector3 dif = randPos - player->position;
+		float dictance = dif.LengthSq();
+		//アイテムの範囲内に入っていたら
+		if (dictance < 100.0f * 100.0f)
+		{
+			//効果を発生させて
+			player->Item(itemIndex);
+			if (itemIndex >= 3)
+			{
+				//ui->PlayEffects(4, player->position, 0, itemIndex);			//memo::なんかうまくいかないからコメントアウト
+			}
+			//アイテムを削除する
+			ui->DeleteItem();
+			ui->GetItem(itemIndex);
+			itemIndex = 0;
+			isItem = false;
+		}
+	}
+
 	//タイマー0でフェーズ切り替え
 	//攻撃フェーズ→回避フェーズ
 	if (nowFase == attackFase && faseTimer <= 0)
@@ -66,15 +88,52 @@ void FaseTime::Update()
 		//アイテムが発生しているなら
 		if (isItem == true)
 		{
-			int itemIndex = 0;
 			int itemRandom = item(gen) % 100;				//種類の抽選
 			if (player->HP <= 50)							//HPが5割以下なら弾帳消しとジャンプ回数+の確率アップ
 			{
-
+				if (itemRandom <= 30)
+				{
+					itemIndex = 1;						//紫。敵の弾帳消し
+				}
+				else if (itemRandom <= 50)
+				{
+					itemIndex = 2;						//緑。回復
+				}
+				else if (itemRandom <= 60)
+				{
+					itemIndex = 3;						//赤。攻撃アップ
+				}
+				else if (itemRandom <= 70)
+				{
+					itemIndex = 4;						//青。弾のスピードアップとCT短縮
+				}
+				else
+				{
+					itemIndex = 5;						//オレンジ。二段ジャンプの回数+1 
+				}
 			}
 			else if (player->HP <= 30)						//HPが3割以下なら更に回復の確率アップ
 			{
-
+				if (itemRandom <= 25)
+				{
+					itemIndex = 1;						//紫。敵の弾帳消し
+				}
+				else if (itemRandom <= 65)
+				{
+					itemIndex = 2;						//緑。回復
+				}
+				else if (itemRandom <= 70)
+				{
+					itemIndex = 3;						//赤。攻撃アップ
+				}
+				else if (itemRandom <= 75)
+				{
+					itemIndex = 4;						//青。弾のスピードアップとCT短縮
+				}
+				else
+				{
+					itemIndex = 5;						//オレンジ。二段ジャンプの回数+1 
+				}
 			}
 			else											//元気なら等倍
 			{
@@ -96,11 +155,11 @@ void FaseTime::Update()
 				}
 				else
 				{
-					itemIndex = 5;						//オレンジ。二段ジャンプの回数+1
+					itemIndex = 5;						//オレンジ。二段ジャンプの回数+1 
 				}
 			}
 
-			ui->PlayEffects(3, randPos, 0, 0);			//ここで本当のアイテム発生！
+			ui->PlayEffects(3, randPos, 0, itemIndex);			//ここで本当のアイテム発生！
 		}
 
 		nowFase = evadeFase;
@@ -121,6 +180,14 @@ void FaseTime::Update()
 
 		//ここで効果音再生
 		game->IsPlaySound(8);
+
+		//アイテムが発生しているなら
+		if (isItem == true)
+		{
+			//アイテムを消去して
+			ui->DeleteItem();
+			isItem = false;
+		}
 
 		//更にアイテムが発生するかどうかの抽選
 		int itemRand = 30;						//初期値は30%
@@ -147,6 +214,7 @@ void FaseTime::Update()
 
 			} while ((randPos - player->position).Length() < 100.0f);		//一定範囲内ならやりなおし
 			ui->PlayEffects(3, randPos, 0, 0);								//灰色エフェクト表示
+			ui->PlayItem();													//アイテム発生を通知
 			isBefereItem = 0;												//経過ターンリセット
 			isItem = true;
 		}

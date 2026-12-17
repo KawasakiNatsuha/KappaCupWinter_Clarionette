@@ -3,6 +3,8 @@
 class Player;
 class Game;
 class UI;
+class Enemy;
+class StageSelect;
 
 class Pause:public IGameObject
 {

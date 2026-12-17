@@ -3,6 +3,8 @@
 #include "UI.h"
 #include "Game.h"
 #include "FaseTime.h"
+#include "Player.h"
+#include "StageSelect.h"
 
 Result::Result()
 {
@@ -13,7 +15,7 @@ Result::Result()
 	sentence.Init("Assets/sprite/sentence1.DDS", 1920.0f, 1080.0f);
 	next.Init("Assets/sprite/sentence2.DDS", 1920.0f, 1080.0f);
 
-	for (int i = 0;i < 1;i++)
+	for (int i = 0;i < 2;i++)
 	{
 		turnUI[i][0].Init("Assets/sprite/0.DDS", 74.0f, 91.0f);
 		turnUI[i][1].Init("Assets/sprite/1.DDS", 74.0f, 91.0f);
@@ -61,6 +63,12 @@ Result::Result()
 		counts[0] = (count / 10) % 10;
 	}
 	counts[1] = count % 10;
+
+	Vector3 pos = { 0.0f,-50.0f,0.0f };
+	turnUI[0][counts[0]].SetPosition(pos);
+	turnUI[1][counts[1]].SetPosition(pos);
+	turnUI[0][counts[0]].Update();
+	turnUI[1][counts[1]].Update();
 }
 
 void Result::Update()
@@ -95,7 +103,11 @@ void Result::Update()
 	{
 		if (g_pad[0]->IsPressAnyKey())
 		{
+			Player* player = FindGO<Player>("player");
+			game->isInGame = false;
+			player->isInGame = false;
 			game->ReSet();
+			NewGO<StageSelect>(0, "stageSelect");
 			DeleteGO(this);
 		}
 	}

@@ -83,6 +83,11 @@ void EnemyBullet::Update()
 		}
 	}
 
+	if (player->deleteEnemyBullet == true)
+	{
+		Init();
+	}
+
 	BulletMove();
 	Hit();
 	debugBullet.Update();

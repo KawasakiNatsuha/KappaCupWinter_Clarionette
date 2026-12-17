@@ -8,16 +8,18 @@
 #include "Result.h"
 #include "Game.h"
 
-Enemy::Enemy() :gen(std::random_device{}()), mode(1, 6), offset(-100, 100)
+Enemy::Enemy() :gen(std::random_device{}()), mode(1, 6)
 {
-	animationClips[enAnimationClip_Idle].Load("Assets/animData/Piano_idle.tka");
+	animationClips[enAnimationClip_Idle].Load("Assets/animData/Clari_idle.tka");
 	animationClips[enAnimationClip_Idle].SetLoopFlag(true);
-	animationClips[enAnimationClip_Deth].Load("Assets/animData/Piano_deth.tka");
-	animationClips[enAnimationClip_Deth].SetLoopFlag(false);
-	testModel.Init("Assets/modelData/piano.tkm");
+	/*animationClips[enAnimationClip_Deth].Load("Assets/animData/Piano_deth.tka");
+	animationClips[enAnimationClip_Deth].SetLoopFlag(false);*/
+	testModel[0].Init("Assets/modelData/piano.tkm");
+	testModel[1].Init("Assets/modelData/Vaio.tkm");
+	testModel[2].Init("Assets/modelData/clari.tkm", animationClips, enAnimationClip_Num, enModelUpAxisZ);
 
 	//オブジェクトプールの初期化
-	m_bulletPool.Init(50, "EnemyBullet");
+	m_bulletPool.Init(100, "EnemyBullet");
 }
 
 void Enemy::Init(int hp, int attack, float CoolTime, float MoveSpeed, float ChangeMoveModeTime)
@@ -30,8 +32,8 @@ void Enemy::Init(int hp, int attack, float CoolTime, float MoveSpeed, float Chan
 	changeMoveModeTime = ChangeMoveModeTime;
 	firstChangeMoveModeTime = changeMoveModeTime;
 	position = { 100.0f,100.0f,1000.0f };
-	testModel.SetPosition(position);
-	testModel.Update();
+	testModel[modelNumber].SetPosition(position);
+	testModel[modelNumber].Update();
 
 	ui = FindGO<UI>("ui");
 	player = FindGO<Player>("player");
@@ -52,9 +54,24 @@ void Enemy::Update()
 		IsDie();
 	}
 
+	if (player == nullptr)
+	{
+		player = FindGO<Player>("player");
+	}
+
+	if (player->isInGame == false)
+	{
+		return;
+	}
+
 	if (player->isWait == true)
 	{
 		return;
+	}
+
+	if (ui == nullptr)
+	{
+		ui = FindGO<UI>("ui");
 	}
 
 	if (ui->IsChange == true)
@@ -103,14 +120,14 @@ void Enemy::Update()
 		rot.SetRotationYFromDirectionXZ(diff);
 		offsetRot.SetRotationDegY(170.0f);
 		rot *= offsetRot;
-		testModel.SetRotation(rot);
+		testModel[modelNumber].SetRotation(rot);
 	}
 
 	if (EnemyHP > 0)
 	{
-		testModel.PlayAnimation(enAnimationClip_Idle);
+		//testModel[modelNumber].PlayAnimation(enAnimationClip_Idle);
 	}
-	testModel.Update();
+	testModel[modelNumber].Update();
 }
 
 void Enemy::OnHit(int damage)
@@ -123,8 +140,8 @@ void Enemy::OnHit(int damage)
 void Enemy::Attack(int attackPower)
 {
 	Vector3 diff = position - player->position;
-	diff.x += (float)offset(gen);
-	diff.y += (float)offset(gen);
+	diff.x += (float)offset[modelNumber](gen);
+	diff.y += (float)offset[modelNumber](gen);
 	diff.Normalize();
 	//エネミーの座標からちょっとだけ上方向(弾が出てくる場所)
 	Vector3 m_shotPos = { position.x, position.y + 70.0f, position.z };
@@ -205,7 +222,7 @@ void Enemy::Move()
 		position.x = -1000.0f;
 	}
 
-	testModel.SetPosition(position);
+	testModel[modelNumber].SetPosition(position);
 }
 
 //移動モードの切り替え
@@ -240,7 +257,7 @@ void Enemy::ModeChange()
 
 void Enemy::Render(RenderContext& rc)
 {
-	testModel.Draw(rc);
+	testModel[modelNumber].Draw(rc);
 	fontRender.Draw(rc);
 
 	if (EnemyHP <= 0)
@@ -270,14 +287,14 @@ void Enemy::IsDie()
 		player->fadeOUT.Update();
 	}
 
-	testModel.PlayAnimation(enAnimationClip_Deth);
-	testModel.Update();
+	//testModel[modelNumber].PlayAnimation(enAnimationClip_Deth);
+	testModel[modelNumber].Update();
 
 	if (player->coloer >= 1.0f)
 	{
 		//リザルト画面作る
 		NewGO<Result>(0, "result");
 		//最後に自分削除
-		//DeleteGO(this);
+		DeleteGO(this);
 	}
 }

@@ -16,18 +16,25 @@ UI::UI()
 	EffectEngine::GetInstance()->ResistEffect(5, u"Assets/efecct/green.efkefc");
 	EffectEngine::GetInstance()->ResistEffect(6, u"Assets/efecct/red.efkefc");
 	EffectEngine::GetInstance()->ResistEffect(7, u"Assets/efecct/blue.efkefc");
-	EffectEngine::GetInstance()->ResistEffect(7, u"Assets/efecct/orange.efkefc");
+	EffectEngine::GetInstance()->ResistEffect(8, u"Assets/efecct/orange.efkefc");
+	/*EffectEngine::GetInstance()->ResistEffect(9, u"Assets/efecct/attackUP.efkefc");		//バフエフェクトの表示はうまくいかないのでコメントアウト
+	EffectEngine::GetInstance()->ResistEffect(10, u"Assets/efecct/bulletUp.efkefc");
+	EffectEngine::GetInstance()->ResistEffect(11, u"Assets/efecct/jumpUp.efkefc");*/
 
 	HitEfeccts.Init(0);
 	HitEfeccts.SetScale(Vector3(30.0f, 30.0f, 0.0f));
 	RimitEffects.Init(1);
 	Ryuusi.Init(2);
 	Ryuusi.SetScale({ 10.0f,10.0f,10.0f });
-	for (int i = 0;i < 5;i++)
+	for (int i = 0;i < 6;i++)
 	{
 		Item[i].Init(i + 3);
 		Item[i].SetScale({ 50.0f,50.0f,50.0f });
 	}
+	/*for (int i = 0;i < 3;i++)
+	{
+		BuffEffect[i].Init(i + 9);
+	}*/
 
 	InGameUI[1].SetPosition({ -960.0f,0.0f,0.0f });
 	InGameUI[2].SetPosition({ 960.0f,0.0f,0.0f });
@@ -105,6 +112,14 @@ void UI::InitUI()
 	PlayerModeUI[0].Init("Assets/sprite/playerMode.DDS", 1920.0f, 1080.0f);
 	PlayerModeUI[1].Init("Assets/sprite/attack.DDS", 1920.0f, 1080.0f);
 	PlayerModeUI[2].Init("Assets/sprite/inst.DDS", 1920.0f, 1080.0f);
+
+	ItemSpon.Init("Assets/sprite/itemSpon.DDS", 1920.0f, 1080.0f);
+
+	isGetItem[0].Init("Assets/sprite/Item_enemyBulletDlete.DDS", 1920.0f, 1080.0f);
+	isGetItem[1].Init("Assets/sprite/Item_heel.DDS", 1920.0f, 1080.0f);
+	isGetItem[2].Init("Assets/sprite/Item_attackPlaus.DDS", 1920.0f, 1080.0f);
+	isGetItem[3].Init("Assets/sprite/Item_bulletUP.DDS", 1920.0f, 1080.0f);
+	isGetItem[4].Init("Assets/sprite/Item_jumpPlaus.DDS", 1920.0f, 1080.0f);
 }
 
 void UI::Update()
@@ -139,12 +154,80 @@ void UI::Update()
 		CardLottery();
 	}
 
+	if (IsitemSpon == true)
+	{
+		SpomPos.y += 3.0f;
+		ItemSpon.SetPosition(SpomPos);
+		if (SpomPos.y >= 100.0f)
+		{
+			ItemSpon.SetMulColor({ 1.0f,1.0f,1.0f,0.8f });
+		}
+		if (SpomPos.y >= 150.0f)
+		{
+			ItemSpon.SetMulColor({ 1.0f,1.0f,1.0f,0.6f });
+		}
+		if (SpomPos.y >= 200.0f)
+		{
+			ItemSpon.SetMulColor({ 1.0f,1.0f,1.0f,0.4f });
+		}
+		if (SpomPos.y >= 250.0f)
+		{
+			ItemSpon.SetMulColor({ 1.0f,1.0f,1.0f,0.2 });
+		}
+
+		ItemSpon.Update();
+		if (SpomPos.y >= 300.0f)
+		{
+			SpomPos.y = 0.0f;
+			IsitemSpon = false;
+		}
+	}
+
+	if (itemGet == true)
+	{
+		GetPos.y += 3.0f;
+		isGetItem[itemIndex].SetPosition(GetPos);
+		if (GetPos.y >= 100.0f)
+		{
+			isGetItem[itemIndex].SetMulColor({ 1.0f,1.0f,1.0f,0.8f });
+		}
+		if (GetPos.y >= 150.0f)
+		{
+			isGetItem[itemIndex].SetMulColor({ 1.0f,1.0f,1.0f,0.6f });
+		}
+		if (GetPos.y >= 200.0f)
+		{
+			isGetItem[itemIndex].SetMulColor({ 1.0f,1.0f,1.0f,0.4f });
+		}
+		if (GetPos.y >= 250.0f)
+		{
+			isGetItem[itemIndex].SetMulColor({ 1.0f,1.0f,1.0f,0.2 });
+		}
+
+		isGetItem[itemIndex].Update();
+		if (GetPos.y >= 300.0f)
+		{
+			GetPos.y = 0.0f;
+			itemGet = false;
+		}
+	}
+
+	/*if (isBuffEffect == true)
+	{
+		BuffEffect[buffIndex].SetPosition(player->position);
+		BuffEffect[buffIndex].Update();
+	}*/
+
 	Ryuusi.Update();
 	HitEfeccts.Update();
 	InGameUI[1].Update();
 	InGameUI[2].Update();
 	ChangePhaseUI[0].Update();
 	ChangePhaseUI[1].Update();
+	for (int i = 0;i < 6;i++)
+	{
+		Item[i].Update();
+	}
 }
 
 void UI::GageUpdate()
@@ -230,8 +313,30 @@ void UI::PlayEffects(int effectNumber, Vector3 position, int rotate,int itemInde
 		Item[itemIndex].SetPosition(position);
 		Item[itemIndex].Play();
 		break;
+	case 4:
+	/*	buffIndex = itemIndex - 1;
+		BuffEffect[buffIndex].SetPosition(position);
+		BuffEffect[buffIndex].Play();
+		isBuffEffect = true;*/
+		break;
 	default:
 		break;
+	}
+}
+
+void UI::PlayItem()
+{
+	IsitemSpon = true;
+}
+
+void UI::DeleteItem()
+{
+	for (int i = 0;i < 6;i++)
+	{
+		if (Item[i].IsPlay() == true)
+		{
+			Item[i].Stop();
+		}
 	}
 }
 
@@ -592,6 +697,16 @@ void UI::Render(RenderContext& rc)
 
 			ChooseTime[1].Draw(rc);
 		}
+	}
+
+	if (itemGet == true)
+	{
+		isGetItem[itemIndex].Draw(rc);
+	}
+
+	if (IsitemSpon == true)
+	{
+		ItemSpon.Draw(rc);
 	}
 }
 

@@ -3,6 +3,8 @@
 class UI;
 class Game;
 class FaseTime;
+class Player;
+class StageSelect;
 
 class Result:public IGameObject
 {

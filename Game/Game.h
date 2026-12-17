@@ -31,6 +31,8 @@ private:
 	float deltaTime;		//1フレームの経過時間(点滅処理用)
 	bool isDrow;			//足場を描画するかしないか(点滅処理用)
 
+	ModelRender test;
+
 	Platform* platform;
 	Player* player;
 	GameCamera* gameCamera;

@@ -3,6 +3,8 @@
 #include "Player.h"
 #include "Game.h"
 #include "UI.h"
+#include "Enemy.h"
+#include "StageSelect.h"
 
 Pause::Pause()
 {
@@ -133,7 +135,18 @@ void Pause::Update()
 		carPos = { 0.0f,-115.0f,0.0f };
 		break;
 	case 2:
-		//memo::ここにステージセレクトに戻る処理
+		if (g_pad[0]->IsTrigger(button))
+		{
+			player->isWait = false;
+			player->isPause = false;
+			game->ReSet();
+			NewGO<StageSelect>(0,"stageSelect");
+			Enemy* enemy = FindGO<Enemy>("enemy");
+			DeleteGO(enemy);
+			game->isInGame = false;
+			player->isInGame = false;
+			DeleteGO(this);
+		}
 		carPos = { 0.0f,-230.0f,0.0f };
 		break;
 	case 3:

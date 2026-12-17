@@ -25,7 +25,7 @@ public:
 	void Hit(int damege);
 	void GameOber();
 	void Init();
-	
+	void Item(int itemIndex);
 
 	//メンバ変数。
 	ModelRender modelRender;	//モデルレンダ―。
@@ -65,6 +65,8 @@ public:
 	bool isPause = false;		//ポーズ中かどうか
 	bool isInGame = false;		//ゲーム(戦闘)中かどうか
 
+	bool pleseCameraReset = false;		//trueのときはカメラにリセットしてもらいたいとき
+
 	//ボタン。memo::操作感を見ながら調整。
 	EnButton attackButton = enButtonRB2;		//攻撃ボタン。
 	EnButton platformButton = enButtonLB2;		//足場設置ボタン。
@@ -75,6 +77,12 @@ public:
 
 	SpriteRender fadeOUT;			//ゲームオーバー時のフェードアウト用の黒画像
 	float coloer = 0.0f;			//フェードアウトに使う不透明度
+
+
+	int attackUp = 0;			//攻撃力アップ
+	int CTdown = 0;				//CT短縮、速度アップ
+	int jumpPlaus = 0;			//ジャンプ回数+1
+	bool deleteEnemyBullet = false;		//trueになったとき敵の弾削除
 
 private:
 	//音符の種類に応じた発射クールタイム。memo::後で増やすよ
@@ -100,7 +108,7 @@ private:
 	Game* game;
 	Enemy* enemy;
 
-	bool isJump = false;		//二段ジャンプ用
+	int isJump = 0;		//二段ジャンプ用
 
 	Vector3 buckPosition;		//落下したとき戻る座標
 
@@ -109,5 +117,8 @@ private:
 	float invincibleTime = 3.0f;	//無敵時間
 
 	FontRender posFont[3];
+
+	bool isBuff = false;		//バフがかかっているかどうか
+	int enemyBulletBuffer = 0;	//敵の弾削除からの経過フレーム
 };
 

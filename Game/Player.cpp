@@ -10,6 +10,7 @@
 #include "UI.h"
 #include "Game.h"
 #include "Platform.h"
+#include "GameCamera.h"
 
 Player::Player()
 {
@@ -31,7 +32,7 @@ Player::Player()
 	characterController.Init(25.0f, 75.0f, position);
 
 	//オブジェクトプールの初期化
-	m_bulletPool.Init(50, "bullet");
+	m_bulletPool.Init(90, "bullet");
 
 	//黒画像の読み込み
 	fadeOUT.Init("Assets/sprite/black.DDS", 1920.0f, 1080.0f);
@@ -178,11 +179,22 @@ void Player::Update()
 			isWait = true;
 			isPause = true;
 		}
+
+		if (deleteEnemyBullet == true)
+		{
+			enemyBulletBuffer += 1;
+
+			if (enemyBulletBuffer >= 3)
+			{
+				enemyBulletBuffer = 0;
+				deleteEnemyBullet = false;
+			}
+		}
 	}
 	modelRender.Update();
 
-
-	wchar_t pos[3][256];
+	//デバック用の座標
+	/*wchar_t pos[3][256];
 	swprintf_s(pos[0], L"X座標%f", position.x);
 	posFont[0].SetText(pos[0]);
 	posFont[0].SetPosition({ -130.0f,500.0f,0.0f });
@@ -194,7 +206,7 @@ void Player::Update()
 	swprintf_s(pos[2], L"Z座標%f", position.z);
 	posFont[2].SetText(pos[2]);
 	posFont[2].SetPosition({ -130.0f,300.0f,0.0f });
-	posFont[2].SetColor(g_vec4White);
+	posFont[2].SetColor(g_vec4White);*/
 }
 
 //モード切替
@@ -305,7 +317,7 @@ void Player::PlayerMove()
 		{
 			//ジャンプさせる。
 			moveSpeed.y = 500.0f;
-			isJump = true;
+			isJump = 1;
 
 			//ここで効果音再生
 			game->IsPlaySound(1);
@@ -316,15 +328,30 @@ void Player::PlayerMove()
 	{
 		//重力を発生させる。
 		moveSpeed.y -= 15.0f;
-
-		if (g_pad[0]->IsTrigger(jumpButton) && isJump == true)
+		
+		if (jumpPlaus != 0)
 		{
-			//二段ジャンプさせる。
-			moveSpeed.y = 400.0f;
-			isJump = false;
+			if (g_pad[0]->IsTrigger(jumpButton) && isJump <= 2)
+			{
+				//二段ジャンプさせる。
+				moveSpeed.y = 400.0f;
+				isJump += 1;
 
-			//ここで効果音再生
-			game->IsPlaySound(1);
+				//ここで効果音再生
+				game->IsPlaySound(1);
+			}
+		}
+		else
+		{
+			if (g_pad[0]->IsTrigger(jumpButton) && isJump == 1)
+			{
+				//二段ジャンプさせる。
+				moveSpeed.y = 400.0f;
+				isJump += 1;
+
+				//ここで効果音再生
+				game->IsPlaySound(1);
+			}
 		}
 	}
 
@@ -478,12 +505,31 @@ void Player::PlayerAttack()
 	if (bullet != nullptr)
 	{
 		m_forward.Normalize();
-		bullet->Fire(m_shotPos, m_forward,noteAttack[player_noteIndex],player_noteIndex);
+		if (isBuff == false)
+		{
+			bullet->Fire(m_shotPos, m_forward, noteAttack[player_noteIndex], player_noteIndex);
+		}
+		else if (attackUp != 0)
+		{
+			bullet->Fire(m_shotPos, m_forward, noteAttack[player_noteIndex] * 1.5, player_noteIndex);
+		}
+		else if (CTdown != 0)
+		{
+			bullet->bulletMoveSpeed *= 1.5;
+			bullet->Fire(m_shotPos, m_forward, noteAttack[player_noteIndex], player_noteIndex);
+		}
 
 		//ここで効果音再生
 		game->IsPlaySound(2);
 	}
-	coolTime = noteCoolTime[player_noteIndex];
+	if (CTdown == 0)
+	{
+		coolTime = noteCoolTime[player_noteIndex];
+	}
+	else
+	{
+		coolTime = noteCoolTime[player_noteIndex] / 2;
+	}
 }
 
 //ダメージ処理
@@ -500,6 +546,36 @@ void Player::Hit(int damege)
 			invincibleTime = 1.0f;
 		}
 		inDamage = true;
+	}
+}
+
+//アイテムを獲得したときの処理
+void Player::Item(int itemIndex)
+{
+	switch (itemIndex)
+	{
+	case 1:
+		//その時点での敵の弾を全部削除する！
+		deleteEnemyBullet = true;
+		break;
+	case 2:
+		//HPを回復する
+		HP += 40;
+		break;
+	case 3:
+		//一時的に攻撃力をアップさせる
+		attackUp += 1;
+		break;
+	case 4:
+		//一時的に弾のスピードを上げ、クールタイムを短縮する
+		CTdown += 1;
+		break;
+	case 5:
+		//一時的に二段ジャンプの回数を増やす！
+		jumpPlaus += 1;
+		break;
+	default:
+		break;
 	}
 }
 
@@ -588,10 +664,14 @@ void Player::Render(RenderContext& rc)
 //初期化処理
 void Player::Init()
 {
+	Quaternion rot;
 	position = { 0.0f,0.0f,0.0f };
 	modelRender.SetPosition(position);
 	characterController.SetPosition(position);
+	modelRender.SetRotation(rot.Identity);
 	modelRender.Update();
+
+	pleseCameraReset = true;
 
 	playerState = 0;
 	playerMode = attack;
@@ -605,5 +685,4 @@ void Player::Init()
 	inDamage = false;
 	invincibleTime = 3.0f;
 	coloer = 0.0f;
-	game = FindGO<Game>("game");
 }

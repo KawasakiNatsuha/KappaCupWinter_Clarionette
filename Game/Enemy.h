@@ -35,15 +35,16 @@ public:
 	float nowCoolTime = 0.0f;				//現在のクールタイム
 	float moveSpeed = 0.0f;					//移動速度
 	float changeMoveModeTime = 0.0f;		//移動モードの切り替えペース
+	int modelNumber = 0;					//モデルの種類
 
 private:
 	Quaternion quatenion;
 	//テスト用のモデル
-	ModelRender testModel;
+	ModelRender testModel[3];
 
 	enum EnAnimationClip {		//アニメーション。
 		enAnimationClip_Idle,
-		enAnimationClip_Deth,
+		//enAnimationClip_Deth,
 		enAnimationClip_Num,
 	};
 	AnimationClip animationClips[enAnimationClip_Num];		//アニメーションクリップ。
@@ -86,7 +87,12 @@ private:
 	//回避モード
 	std::uniform_int_distribution<int> mode;
 	//弾のブレ
-	std::uniform_int_distribution<int> offset;
+	std::uniform_int_distribution<int> offset[3] =
+	{
+		std::uniform_int_distribution<int>(-100, 100),
+		std::uniform_int_distribution<int>(-200, 200),
+		std::uniform_int_distribution<int>(-300, 300)
+	};
 
 	//1フレームの経過時間
 	float deltaTime;
